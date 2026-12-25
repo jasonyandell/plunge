@@ -163,7 +163,7 @@ async function inspectPreviews(config) {
  * private temp folder are writable, Git internals are read-only, reads are an allowlist that never
  * includes the home folder, and the network is off (tests may reach this Mac's own loopback). */
 const SANDBOX='plunge_builder';
-const HOMEBREW=['bin','Cellar','opt','lib','share','etc/openssl@3','etc/ca-certificates','etc/gitconfig'];
+const HOMEBREW=['bin','Cellar','opt','lib','share','etc/openssl@3','etc/openssl@4','etc/ca-certificates','etc/gitconfig'];
 const within=(path,root)=>path===root || path.startsWith(root.endsWith(sep)?root:root+sep);
 /** Folders holding node and npm, the only places outside the checkout that checks may read. */
 export function readRoots(config,stateDir,{home=homedir(),execPath=process.execPath,path=process.env.PATH??'',exists=existsSync,real=realpathSync}={}) {
