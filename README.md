@@ -58,10 +58,11 @@ seat **You**, and identifies Gran as your partner. The opening domino is marked
 with who led it. A named thinking indicator and gently animated pips follow
 actual computer decisions; the text remains visible with reduced motion enabled.
 
-**Show hints** on the home screen controls bidding, trump and move advice, plus
-legal-domino highlighting. It defaults to on and is saved on this device across
-new games and reloads. With hints off, every tile in your hand has the same play
-styling; an illegal attempt gives a follow-suit reminder without changing the game.
+**Show hints** controls bidding, trump and move advice. **Highlight playable
+dominoes** makes the dominoes you can play stand out on your turn and shades the
+rest. Both default to on and are saved on this device. With highlighting off, every
+tile in your hand looks the same; an illegal attempt gives a follow-suit reminder
+without changing the game. Your own hand is always fully visible either way.
 
 **Undo** (under the score bar) takes back your most recent bid, trump call or play
 in the current hand, together with the computer replies that followed; tap again

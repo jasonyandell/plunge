@@ -67,10 +67,13 @@ export interface Settings {
   readonly preset: Preset;
   readonly thinkDeeper: boolean;
   readonly nelloEnabled: boolean;
+  /** Bidding, trump and move advice. */
   readonly showHints: boolean;
+  /** On your turn, playable dominoes stand out and the rest are shaded. */
+  readonly highlightPlayable: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { difficulty: 'native-partner', preset: 'tournament', thinkDeeper: false, nelloEnabled: true, showHints: true };
+export const DEFAULT_SETTINGS: Settings = { difficulty: 'native-partner', preset: 'tournament', thinkDeeper: false, nelloEnabled: true, showHints: true, highlightPlayable: true };
 
 /** Rotate the bidder with the shaker; use real engine auction transitions. */
 export function practice30(game: GameState): GameState {
@@ -182,6 +185,7 @@ export type AppEvent =
   | { readonly type: 'set-think-deeper'; readonly enabled: boolean }
   | { readonly type: 'set-nello-enabled'; readonly enabled: boolean }
   | { readonly type: 'set-show-hints'; readonly enabled: boolean }
+  | { readonly type: 'set-highlight-playable'; readonly enabled: boolean }
   | { readonly type: 'new-game'; readonly seed: string; readonly sessionId?: string }
   | { readonly type: 'resume' }
   /** `epoch` is stamped by the live table (see liveDispatch); tests may omit it. */
@@ -423,6 +427,8 @@ export function reducer(s: AppState, e: AppEvent): AppState {
       return { ...s, settings: { ...s.settings, thinkDeeper: e.enabled } };
     case 'set-show-hints':
       return { ...s, settings: { ...s.settings, showHints: e.enabled } };
+    case 'set-highlight-playable':
+      return { ...s, settings: { ...s.settings, highlightPlayable: e.enabled } };
     case 'new-game':
       if (s.room) return s; // The table votes to start; the room routes this before the reducer.
       return {
@@ -584,12 +590,12 @@ export function saveApp(storage: StorageLike, s: AppState): void {
     // storage full / private mode — losing the save is fine
   }
 }
-/** A shared table keeps the solo save underneath; only the hints choice travels home. */
-export function saveShowHints(storage: StorageLike, showHints: boolean): void {
+/** A shared table keeps the solo save underneath; only the hints and highlighting choices travel home. */
+export function saveHandHelp(storage: StorageLike, { showHints, highlightPlayable }: Pick<Settings, 'showHints' | 'highlightPlayable'>): void {
   try {
     const saved = loadApp(storage);
     if (!saved) return;
-    storage.setItem(STORAGE_KEY, JSON.stringify({ ...saved, settings: { ...saved.settings, showHints } }));
+    storage.setItem(STORAGE_KEY, JSON.stringify({ ...saved, settings: { ...saved.settings, showHints, highlightPlayable } }));
   } catch { /* As above. */ }
 }
 
@@ -609,6 +615,7 @@ export function loadApp(storage: StorageLike): SavedState | null {
     if (p.settings.nelloEnabled !== undefined && typeof p.settings.nelloEnabled !== 'boolean') return null;
     if (p.settings.thinkDeeper !== undefined && typeof p.settings.thinkDeeper !== 'boolean') return null;
     if (p.settings.showHints !== undefined && typeof p.settings.showHints !== 'boolean') return null;
+    if (p.settings.highlightPlayable !== undefined && typeof p.settings.highlightPlayable !== 'boolean') return null;
     if (p.showTrick !== undefined && typeof p.showTrick !== 'boolean') return null;
     if (typeof p.seed !== 'string' || typeof p.aiMoves !== 'number') return null;
     if (p.sessionId !== undefined && (typeof p.sessionId !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(p.sessionId))) return null;
@@ -628,6 +635,8 @@ export function loadApp(storage: StorageLike): SavedState | null {
     // Nel-O preference still wins, including an intentional opt-out.
     const { nelloPreview, nelloCounterexamples, ...settings } = p.settings;
     return { ...p, settings: { ...settings, thinkDeeper: settings.thinkDeeper ?? false, showHints: settings.showHints ?? true,
+      // One switch used to cover both, so a save from then keeps its choice for highlighting.
+      highlightPlayable: settings.highlightPlayable ?? settings.showHints ?? true,
       nelloEnabled: settings.nelloEnabled ?? true } };
   } catch {
     return null;

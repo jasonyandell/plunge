@@ -220,7 +220,7 @@ describe('play this hand again', () => {
     thrown = untilYou(pass(untilYou(replayed)));
     expect(reducer(thrown, { type: 'human', action: { type: 'next-hand' } }).game!.dealt)
       .toEqual(reducer(untilYou(pass(untilYou(app))), { type: 'human', action: { type: 'next-hand' } }).game!.dealt);
-    expect(DEFAULT_SETTINGS).toEqual({ difficulty: 'native-partner', preset: 'tournament', thinkDeeper: false, nelloEnabled: true, showHints: true });
+    expect(DEFAULT_SETTINGS).toEqual({ difficulty: 'native-partner', preset: 'tournament', thinkDeeper: false, nelloEnabled: true, showHints: true, highlightPlayable: true });
   });
 
   it('confirms before replaying; Cancel does nothing', () => {

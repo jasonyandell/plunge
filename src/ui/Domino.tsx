@@ -65,7 +65,7 @@ export interface DominoProps {
   id?: DominoId | undefined;
   faceDown?: boolean | undefined;
   orientation?: 'v' | 'h' | undefined;
-  /** legal: lifted + tappable; illegal: dimmed + inert; idle: plain. */
+  /** legal: lifted + tappable; illegal: shaded + inert; idle: plain. */
   state?: 'idle' | 'legal' | 'illegal' | undefined;
   /** Plain tappable tiles when play guidance is disabled. */
   interactive?: boolean | undefined;

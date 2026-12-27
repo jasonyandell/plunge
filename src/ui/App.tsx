@@ -9,7 +9,7 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'preact/hooks';
 import type { Seat } from '../engine';
 import {
-  type AppEvent, type AppState, HUMAN_SEAT, TRICK_SHOW_MS, aiDelayMs, initialApp, loadApp, pendingAiSeat, questionGameId, reducer, saveApp, saveShowHints,
+  type AppEvent, type AppState, HUMAN_SEAT, TRICK_SHOW_MS, aiDelayMs, initialApp, loadApp, pendingAiSeat, questionGameId, reducer, saveApp, saveHandHelp,
 } from './store';
 import { useRoom } from '../room/useRoom';
 import {
@@ -178,7 +178,7 @@ export function App() {
   // before showing the screen so an immediate reload cannot resurrect an ended game.
   useLayoutEffect(() => {
     if (typeof localStorage === 'undefined') return;
-    if (room.active) saveShowHints(localStorage, app.settings.showHints); else saveApp(localStorage, app);
+    if (room.active) saveHandHelp(localStorage, app.settings); else saveApp(localStorage, app);
   }, [app.game, app.settings, app.showTrick, app.seed, app.aiMoves, app.nativeReceipts, app.auctionSurveys, app.sessionId,
     app.epoch, app.retry, app.practiceHands]);
 
