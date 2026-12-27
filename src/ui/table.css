@@ -454,6 +454,7 @@
   flex: 0 0 calc((100% - 24px) / 4);
   width: calc((100% - 24px) / 4);
   min-height: 44px;
+  opacity: 1;
 }
 
 .hand.sit-out { opacity: 0.55; position: relative; }

@@ -226,7 +226,7 @@ export function More({ app, dispatch, onQuestions, onHistory, onPriorHands }: Mo
 
         <section class="more-section" aria-labelledby="more-settings">
           <h2 id="more-settings">Settings</h2>
-          <HintsSwitch app={app} dispatch={dispatch} />
+          <HandHelpSwitches app={app} dispatch={dispatch} />
           <div class="setting">
             <span class="setting-label">Computer player</span>
             <p class="setting-hint">Changing players ends any game in progress. You’ll confirm before switching.</p>
@@ -288,21 +288,26 @@ export function More({ app, dispatch, onQuestions, onHistory, onPriorHands }: Mo
   );
 }
 
-/** Show hints, shared by More and the in-game menu. */
-export function HintsSwitch({ app, dispatch }: HomeProps) {
+function Switch({ id, label, hint, on, onChange }: { id: string; label: string; hint: string; on: boolean; onChange: (on: boolean) => void }) {
   return (
     <div class="setting">
-      <button type="button" role="switch" class="thinking-switch"
-        aria-checked={app.settings.showHints} aria-describedby="show-hints-description"
-        onClick={() => dispatch({ type: 'set-show-hints', enabled: !app.settings.showHints })}>
-        <span>Show hints</span>
+      <button type="button" role="switch" class="thinking-switch" aria-checked={on} aria-describedby={`${id}-description`} onClick={() => onChange(!on)}>
+        <span>{label}</span>
         <span class="switch-track" aria-hidden="true"><span /></span>
       </button>
-      <p id="show-hints-description" class="setting-hint">
-        Bidding, trump and move advice, plus legal-domino highlighting. Saved on this device.
-      </p>
+      <p id={`${id}-description`} class="setting-hint">{hint}</p>
     </div>
   );
+}
+
+/** Hints and highlighting, two separate choices, shared by More and the in-game menu. */
+export function HandHelpSwitches({ app, dispatch }: HomeProps) {
+  return <>
+    <Switch id="show-hints" label="Show hints" hint="Bidding, trump and move advice. Saved on this device."
+      on={app.settings.showHints} onChange={enabled => dispatch({ type: 'set-show-hints', enabled })} />
+    <Switch id="highlight-playable" label="Highlight playable dominoes" hint="On your turn, the dominoes you can play stand out. Saved on this device."
+      on={app.settings.highlightPlayable} onChange={enabled => dispatch({ type: 'set-highlight-playable', enabled })} />
+  </>;
 }
 
 export function HowTo({ dispatch }: { dispatch: (e: AppEvent) => void }) {

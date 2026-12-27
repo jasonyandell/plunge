@@ -30,7 +30,7 @@ import { BidSheet, DeclareSheet, GameOverSheet, HandOverSheet, RestartConfirm } 
 import { TrickHistory } from './TrickHistory';
 import { NativeReview } from './NativeReview';
 import { MoveHint } from './MoveHint';
-import { HintsSwitch } from './Home';
+import { HandHelpSwitches } from './Home';
 import { isNative } from '../ai/native';
 import './table.css';
 import './questions.css';
@@ -88,7 +88,7 @@ export function Table({ app, dispatch: rawDispatch, thinking = null, onQuestion,
     return () => clearTimeout(timer);
   }, [saved]);
   const [playError, setPlayError] = useState<string | null>(null);
-  useEffect(() => setPlayError(null), [g, app.settings.showHints]);
+  useEffect(() => setPlayError(null), [g, app.settings.highlightPlayable]);
   const [histOpen, setHistOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   // A shared hand from a link is shown instead of the player's own game,
@@ -209,8 +209,8 @@ export function Table({ app, dispatch: rawDispatch, thinking = null, onQuestion,
                   key={id}
                   id={id}
                   orientation="h"
-                  state={humanTurn && app.settings.showHints ? (legal.has(id) ? 'legal' : 'illegal') : 'idle'}
-                  interactive={humanTurn && !app.settings.showHints}
+                  state={humanTurn && app.settings.highlightPlayable ? (legal.has(id) ? 'legal' : 'illegal') : 'idle'}
+                  interactive={humanTurn && !app.settings.highlightPlayable}
                   onTap={() => {
                     if (!legal.has(id)) { setPlayError('You must follow suit when you can.'); return; }
                     dispatch({ type: 'human', action: { type: 'play', domino: id } });
@@ -289,7 +289,7 @@ function GameMenu({ app, dispatch, onClose, onHome, extra }: {
         <p class="setting-hint">Computer player: <PlayerBadge selected={app.settings.difficulty} game={app.game} /></p>
         {!app.room && <PlayerPicker selected={app.settings.difficulty} game={app.game} sessionId={app.sessionId}
           onChoose={(difficulty, confirmed) => dispatch({ type: 'set-difficulty', difficulty, confirmed, sessionId: app.sessionId })} />}
-        <HintsSwitch app={app} dispatch={dispatch} />
+        <HandHelpSwitches app={app} dispatch={dispatch} />
         {extra}
         <button type="button" class="big-btn" onClick={onClose}>Keep playing</button>
         <button type="button" class="big-btn secondary" onClick={()=>{onClose();requestAnimationFrame(()=>window.dispatchEvent(new Event('plunge-screen-idea')));}}>Share an idea about this screen</button>
