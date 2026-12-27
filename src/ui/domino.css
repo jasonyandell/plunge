@@ -1,7 +1,5 @@
 /* Domino tile. Sized by the wrapper's width + aspect-ratio so the same
-   component scales from 20px opponent minis to 56px hand tiles.
-   Layout math: on a 360px phone the hand row is 7 tiles ×
-   clamp(42px, (100vw - 36px)/7, 58px) ≈ 46px wide ⇒ 7×46 + 6×3px gaps = 340px. */
+   component scales from opponent minis to horizontal hand tiles. */
 
 .dom {
   display: inline-block;
@@ -67,11 +65,12 @@ button.dom { cursor: pointer; }
 }
 .dom-legal:active { transform: translateY(-2px); }
 
-.dom-illegal {
-  opacity: 0.45;
-  filter: saturate(0.6);
-  pointer-events: none;
-}
+/* Shaded with solid colors, never opacity or a filter: you can always see your
+   own hand, and no browser has a see-through layer to lose. */
+.dom-illegal { pointer-events: none; }
+.dom-illegal .dom-svg { filter: none; }
+.dom-illegal .dom-face { fill: #a89a82; stroke: #7d6d50; }
+.dom-illegal .dom-count-ring, .dom-illegal .dom-bar.gold { stroke: #86692f; }
 
 .dom-idle { opacity: 0.92; }
 

@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import type { Action, GameState, Seat } from '../src/engine';
-import { CASUAL_CONFIG, LEGACY_PLUNGE_CONFIG, applyAction, legalActions, newGame } from '../src/engine';
+import { CASUAL_CONFIG, PLUNGE_CONFIG, applyAction, legalActions, newGame } from '../src/engine';
 import type { Difficulty } from '../src/ai';
 import { chooseAction as legacyChoice } from '../src/ai';
 // Store transition tests inject a cheap legal policy; the asynchronous Walt
@@ -18,6 +18,7 @@ import {
   type ChooseFn,
   type StorageLike,
   DEFAULT_SETTINGS,
+  saveHandHelp,
   HUMAN_SEAT,
   STORAGE_KEY,
   aiDelayMs,
@@ -111,7 +112,7 @@ describe('store: new game / settings', () => {
     let app = initialApp(null);
     app = reducer(app, { type: 'set-preset', preset: 'tournament' });
     app = reducer(app, { type: 'new-game', seed: 'x' });
-    expect(app.game!.config).toEqual(LEGACY_PLUNGE_CONFIG);
+    expect(app.game!.config).toEqual(PLUNGE_CONFIG);
   });
 
   it('persists deeper play without replacing the current game', () => {
@@ -156,6 +157,25 @@ describe('store: new game / settings', () => {
       storage.setItem(STORAGE_KEY, JSON.stringify({ ...saved, settings: { ...saved.settings, showHints: value } }));
       expect(loadApp(storage)).toBeNull();
     }
+  });
+
+  it('keeps hints and highlighting apart, and an old save keeps its one choice for both', () => {
+    const storage = fakeStorage(), app = start('split');
+    const off = reducer(app, { type: 'set-highlight-playable', enabled: false });
+    expect(off.game).toBe(app.game);
+    expect(off.settings).toMatchObject({ showHints: true, highlightPlayable: false });
+    expect(reducer(app, { type: 'set-show-hints', enabled: false }).settings).toMatchObject({ showHints: false, highlightPlayable: true });
+    saveApp(storage, off);
+    expect(initialApp(loadApp(storage)).settings).toMatchObject({ showHints: true, highlightPlayable: false });
+    saveHandHelp(storage, { showHints: false, highlightPlayable: true });
+    expect(initialApp(loadApp(storage)).settings).toMatchObject({ showHints: false, highlightPlayable: true });
+    const saved = toSaved(app), { highlightPlayable: _, ...old } = saved.settings;
+    for (const showHints of [true, false]) {
+      storage.setItem(STORAGE_KEY, JSON.stringify({ ...saved, settings: { ...old, showHints } }));
+      expect(initialApp(loadApp(storage)).settings).toMatchObject({ showHints, highlightPlayable: showHints });
+    }
+    storage.setItem(STORAGE_KEY, JSON.stringify({ ...saved, settings: { ...saved.settings, highlightPlayable: 'no' } }));
+    expect(loadApp(storage)).toBeNull();
   });
 
   it('settings events update settings only', () => {
